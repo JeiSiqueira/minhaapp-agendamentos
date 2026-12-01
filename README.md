@@ -10,7 +10,7 @@ Construída em **React + TypeScript**, consumindo a API REST [minhaapi-agendamen
 - **Sessão com JWT:** o token vai em todas as chamadas; se expirar, a pessoa volta para o login
 - **Agendamentos:** criar, remarcar e cancelar, com aviso quando o horário já está ocupado
 - **Datas no fuso de quem usa:** a API trabalha em UTC e a tela converte para o horário local
-- **Perfis:** clientes veem só os próprios agendamentos; administradores também mantêm serviços e profissionais
+- **Perfis:** clientes veem só os próprios agendamentos; administradores também mantêm os serviços
 - **Layout responsivo:** tabelas viram cartões no celular
 
 ## Tecnologias
@@ -32,7 +32,7 @@ src/
 ├── api/          cliente HTTP (token JWT) e hooks de consulta à API
 ├── auth/         sessão, contexto de login e proteção de rotas
 ├── components/   botões, campos, tabela, modal e alertas reutilizáveis
-├── features/     telas: auth, dashboard, agendamentos, serviços, profissionais
+├── features/     telas: auth, dashboard, agendamentos, serviços
 ├── types/        tipos dos dados da API
 └── utils/        datas (UTC ↔ local), preço e nomes
 ```
