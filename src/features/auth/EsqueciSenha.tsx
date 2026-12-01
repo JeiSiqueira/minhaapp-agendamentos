@@ -85,7 +85,7 @@ const EsqueciSenha: React.FC = () => {
       )}
 
       <p className="mt-6 text-center text-sm text-gray-500">
-        <Link to="/login" className="text-pink-500 hover:text-pink-700 hover:underline">Voltar para o login</Link>
+        <Link to="/login" className="text-pink-600 hover:text-pink-800 hover:underline">Voltar para o login</Link>
       </p>
     </AuthLayout>
   );

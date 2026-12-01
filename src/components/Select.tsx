@@ -19,7 +19,7 @@ const Select: React.FC<SelectProps> = ({ label, value, onChange, options, error,
   const selectId = id ?? `select-${label.toLowerCase().replace(/\s+/g, '-')}`;
   return (
     <div className="mb-5">
-      <label htmlFor={selectId} className="mb-2 block text-xs font-medium uppercase tracking-wider text-gray-500">
+      <label htmlFor={selectId} className="mb-2 block text-xs font-medium uppercase tracking-wider text-gray-600">
         {label} {required && <span className="text-pink-400">*</span>}
       </label>
       <select
@@ -37,7 +37,7 @@ const Select: React.FC<SelectProps> = ({ label, value, onChange, options, error,
           </option>
         ))}
       </select>
-      {error && <p className="mt-1.5 text-xs text-rose-500">{error}</p>}
+      {error && <p className="mt-1.5 text-xs text-rose-600">{error}</p>}
     </div>
   );
 };

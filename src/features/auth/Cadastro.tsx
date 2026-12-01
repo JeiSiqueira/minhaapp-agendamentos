@@ -49,7 +49,7 @@ const Cadastro: React.FC = () => {
       </form>
       <p className="mt-6 text-center text-sm text-gray-500">
         Já tem conta?{' '}
-        <Link to="/login" className="text-pink-500 hover:text-pink-700 hover:underline">Entrar</Link>
+        <Link to="/login" className="text-pink-600 hover:text-pink-800 hover:underline">Entrar</Link>
       </p>
     </AuthLayout>
   );

@@ -11,7 +11,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const inputId = id ?? rest.name;
     return (
       <div className="mb-5">
-        <label htmlFor={inputId} className="mb-2 block text-xs font-medium uppercase tracking-wider text-gray-500">
+        <label htmlFor={inputId} className="mb-2 block text-xs font-medium uppercase tracking-wider text-gray-600">
           {label} {required && <span className="text-pink-400">*</span>}
         </label>
         <input
@@ -23,7 +23,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             focus:border-pink-400 focus:ring-2 focus:ring-pink-100 ${error ? 'border-rose-400' : 'border-gray-200'} ${className}`}
           {...rest}
         />
-        {error && <p className="mt-1.5 text-xs text-rose-500">{error}</p>}
+        {error && <p className="mt-1.5 text-xs text-rose-600">{error}</p>}
       </div>
     );
   }

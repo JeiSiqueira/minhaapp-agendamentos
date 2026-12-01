@@ -3,13 +3,37 @@ import { BrowserRouter, NavLink, Navigate, Outlet, Route, Routes, useLocation } 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Dashboard from './features/dashboard/Dashboard';
 import Servicos from './features/servicos/Servicos';
-import Profissionais from './features/profissionais/Profissionais';
 import Agendamentos from './features/agendamentos/Agendamentos';
 import Login from './features/auth/Login';
 import Cadastro from './features/auth/Cadastro';
 import EsqueciSenha from './features/auth/EsqueciSenha';
 import { AuthProvider, RequireAuth, useAuth } from './auth/AuthContext';
 import { formatarNome } from './utils/textHelpers';
+import { SALAO, resumoFuncionamento } from './config/salao';
+
+document.title = SALAO.nome;
+
+const Rodape: React.FC = () => (
+  <footer className="border-t border-pink-100 bg-white">
+    <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div>
+        <p className="font-medium text-gray-800">{SALAO.nome}</p>
+        {SALAO.endereco && <p className="mt-1">{SALAO.endereco}</p>}
+        <p className="mt-1">Funcionamento: {resumoFuncionamento().join(' · ')}</p>
+      </div>
+      {SALAO.whatsapp && (
+        <a
+          href={`https://wa.me/${SALAO.whatsapp}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-pink-200 px-4 text-sm font-medium text-pink-700 transition hover:bg-pink-50"
+        >
+          Falar no WhatsApp
+        </a>
+      )}
+    </div>
+  </footer>
+);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -19,11 +43,10 @@ const links = [
   { to: '/', label: 'Dashboard' },
   { to: '/agendamentos', label: 'Agendamentos' },
   { to: '/servicos', label: 'Serviços' },
-  { to: '/profissionais', label: 'Profissionais' },
 ];
 
 const linkClasse = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-2 text-sm transition ${isActive ? 'bg-pink-50 font-medium text-pink-600' : 'text-gray-500 hover:text-gray-800'}`;
+  `rounded-lg px-3 py-2 text-sm transition ${isActive ? 'bg-pink-50 font-medium text-pink-700' : 'text-gray-600 hover:text-gray-800'}`;
 
 // Layout das telas internas (só para quem está logado)
 const AreaLogada: React.FC = () => {
@@ -35,14 +58,14 @@ const AreaLogada: React.FC = () => {
   useEffect(() => setMenuAberto(false), [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-pink-50">
+    <div className="flex min-h-screen flex-col bg-pink-50">
       <header className="sticky top-0 z-40 border-b border-pink-100 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
           <NavLink to="/" className="flex items-center gap-2 whitespace-nowrap">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-pink-100">
               <span className="h-2.5 w-2.5 rounded-full bg-pink-400" />
             </span>
-            <span className="font-light tracking-wide text-gray-800">Agendamentos</span>
+            <span className="font-light tracking-wide text-gray-800">{SALAO.nome}</span>
           </NavLink>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
@@ -54,7 +77,7 @@ const AreaLogada: React.FC = () => {
           </nav>
 
           <div className="ml-auto hidden items-center gap-4 md:flex">
-            <span className="max-w-[12rem] truncate text-sm text-gray-500">{formatarNome(sessao?.nome)}</span>
+            <span className="max-w-[12rem] truncate text-sm text-gray-600">{formatarNome(sessao?.nome)}</span>
             <button onClick={sair} className="rounded-lg border border-pink-200 px-3 py-1.5 text-sm text-pink-600 transition hover:bg-pink-50">
               Sair
             </button>
@@ -85,7 +108,7 @@ const AreaLogada: React.FC = () => {
               ))}
             </nav>
             <div className="mt-3 flex items-center justify-between border-t border-pink-50 pt-3">
-              <span className="truncate text-sm text-gray-500">{formatarNome(sessao?.nome)}</span>
+              <span className="truncate text-sm text-gray-600">{formatarNome(sessao?.nome)}</span>
               <button onClick={sair} className="rounded-lg border border-pink-200 px-3 py-1.5 text-sm text-pink-600">
                 Sair
               </button>
@@ -94,9 +117,10 @@ const AreaLogada: React.FC = () => {
         )}
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
         <Outlet />
       </main>
+      <Rodape />
     </div>
   );
 };
@@ -117,7 +141,6 @@ const App: React.FC = () => {
               <Route path="/" element={<Dashboard />} />
               <Route path="/agendamentos" element={<Agendamentos />} />
               <Route path="/servicos" element={<Servicos />} />
-              <Route path="/profissionais" element={<Profissionais />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from './client';
-import { Usuario, UsuarioCreate, UsuarioUpdate, Servico, ServicoCreate, ServicoUpdate, Profissional, ProfissionalCreate, ProfissionalUpdate, Agendamento, AgendamentoCreate, AgendamentoUpdate } from '../types';
+import { Usuario, UsuarioCreate, UsuarioUpdate, Servico, ServicoCreate, ServicoUpdate, Profissional, Agendamento, AgendamentoCreate, AgendamentoUpdate, HorarioOcupado } from '../types';
 
 // Usuarios
 export const useUsuarios = () => {
@@ -136,55 +136,6 @@ export const useProfissionais = () => {
   });
 };
 
-export const useProfissional = (id: number) => {
-  return useQuery({
-    queryKey: ['profissionais', id],
-    queryFn: async () => {
-      const response = await api.get<Profissional>(`/api/profissionais/${id}`);
-      return response.data;
-    },
-    enabled: !!id,
-  });
-};
-
-export const useCreateProfissional = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (profissional: ProfissionalCreate) => {
-      const response = await api.post('/api/profissionais', profissional);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['profissionais'] });
-    },
-  });
-};
-
-export const useUpdateProfissional = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (profissional: ProfissionalUpdate) => {
-      const response = await api.put('/api/profissionais', profissional);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['profissionais'] });
-    },
-  });
-};
-
-export const useDeleteProfissional = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id: number) => {
-      await api.delete(`/api/profissionais/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['profissionais'] });
-    },
-  });
-};
-
 // Agendamentos
 export const useAgendamentos = () => {
   return useQuery({
@@ -217,6 +168,7 @@ export const useCreateAgendamento = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['agendamentos'] });
+      queryClient.invalidateQueries({ queryKey: ['ocupados'] });
     },
   });
 };
@@ -230,6 +182,7 @@ export const useUpdateAgendamento = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['agendamentos'] });
+      queryClient.invalidateQueries({ queryKey: ['ocupados'] });
     },
   });
 };
@@ -242,6 +195,28 @@ export const useDeleteAgendamento = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['agendamentos'] });
+      queryClient.invalidateQueries({ queryKey: ['ocupados'] });
     },
+  });
+};
+
+/**
+ * Intervalos já reservados na agenda de um profissional em um dia (sem dados de clientes).
+ * `dia` no formato "AAAA-MM-DD", no horário local.
+ */
+export const useHorariosOcupados = (profissionalId: number, dia: string) => {
+  return useQuery({
+    queryKey: ['ocupados', profissionalId, dia],
+    queryFn: async () => {
+      const inicio = new Date(`${dia}T00:00`);
+      const fim = new Date(inicio);
+      fim.setDate(fim.getDate() + 1);
+      const response = await api.get<HorarioOcupado[]>('/api/agendamentos/ocupados', {
+        params: { profissionalId, inicio: inicio.toISOString(), fim: fim.toISOString() },
+      });
+      return response.data;
+    },
+    enabled: profissionalId > 0 && !!dia,
+    staleTime: 30 * 1000,
   });
 };

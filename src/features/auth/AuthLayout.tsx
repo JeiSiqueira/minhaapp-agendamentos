@@ -30,7 +30,7 @@ export const Campo = React.forwardRef<HTMLInputElement, CampoProps>(({ label, er
   const campoId = id ?? rest.name;
   return (
     <div className="mb-5">
-      <label htmlFor={campoId} className="block text-xs font-medium uppercase tracking-wider text-gray-500 mb-2">
+      <label htmlFor={campoId} className="block text-xs font-medium uppercase tracking-wider text-gray-600 mb-2">
         {label}
       </label>
       <input
@@ -40,7 +40,7 @@ export const Campo = React.forwardRef<HTMLInputElement, CampoProps>(({ label, er
           focus:border-pink-400 focus:ring-2 focus:ring-pink-100 ${erro ? 'border-rose-400' : 'border-gray-200'} ${className}`}
         {...rest}
       />
-      {erro && <p className="mt-1.5 text-xs text-rose-500">{erro}</p>}
+      {erro && <p className="mt-1.5 text-xs text-rose-600">{erro}</p>}
     </div>
   );
 });
@@ -48,8 +48,8 @@ Campo.displayName = 'Campo';
 
 export const BotaoPrimario: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = ({ children, className = '', ...rest }) => (
   <button
-    className={`w-full rounded-lg bg-pink-500 py-2.5 text-sm font-medium tracking-wide text-white transition
-      hover:bg-pink-600 focus:outline-none focus:ring-2 focus:ring-pink-200 disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
+    className={`w-full rounded-lg bg-pink-600 py-2.5 text-sm font-medium tracking-wide text-white transition
+      hover:bg-pink-700 disabled:opacity-60 disabled:cursor-not-allowed ${className}`}
     {...rest}
   >
     {children}
@@ -59,7 +59,7 @@ export const BotaoPrimario: React.FC<React.ButtonHTMLAttributes<HTMLButtonElemen
 export const BotaoSecundario: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = ({ children, className = '', ...rest }) => (
   <button
     className={`w-full rounded-lg border border-pink-200 bg-white py-2.5 text-sm font-medium tracking-wide text-pink-600 transition
-      hover:bg-pink-50 focus:outline-none focus:ring-2 focus:ring-pink-100 ${className}`}
+      hover:bg-pink-50 ${className}`}
     {...rest}
   >
     {children}

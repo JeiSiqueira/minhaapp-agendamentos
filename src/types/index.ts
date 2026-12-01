@@ -41,15 +41,6 @@ export interface Profissional {
   nome: string;
 }
 
-export interface ProfissionalCreate {
-  nome: string;
-}
-
-export interface ProfissionalUpdate {
-  id: number;
-  nome: string;
-}
-
 export interface Agendamento {
   id: string;
   data: string;
@@ -72,4 +63,9 @@ export interface AgendamentoUpdate {
   servicoId: number;
   profissionalId: number;
   data: string;
+}
+
+export interface HorarioOcupado {
+  inicio: string;
+  fim: string;
 }

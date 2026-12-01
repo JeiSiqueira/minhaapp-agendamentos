@@ -1,95 +1,86 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAgendamentos, useProfissionais, useServicos } from '../../api/hooks';
+import { useAgendamentos } from '../../api/hooks';
 import { useAuth } from '../../auth/AuthContext';
+import Button from '../../components/Button';
+import Modal from '../../components/Modal';
 import PageHeader from '../../components/PageHeader';
-import { formatDia, formatHora, mesmoDia } from '../../utils/dateHelpers';
+import AgendamentoForm from '../agendamentos/AgendamentoForm';
+import CancelarAgendamento from '../agendamentos/CancelarAgendamento';
+import { Agendamento } from '../../types';
+import { formatQuando } from '../../utils/dateHelpers';
 import { formatarNome } from '../../utils/textHelpers';
 
-const Card: React.FC<{ titulo: string; valor: React.ReactNode; detalhe?: string }> = ({ titulo, valor, detalhe }) => (
-  <div className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm shadow-pink-100/50">
-    <p className="text-xs font-medium uppercase tracking-wider text-gray-500">{titulo}</p>
-    <p className="mt-2 text-3xl font-light text-pink-600">{valor}</p>
-    {detalhe && <p className="mt-1 text-xs text-gray-400">{detalhe}</p>}
-  </div>
-);
-
 const atalhos = [
-  { to: '/agendamentos', titulo: 'Agendamentos', texto: 'Marque, altere ou cancele horários' },
+  { to: '/agendamentos', titulo: 'Agendamentos', texto: 'Remarque ou cancele horários' },
   { to: '/servicos', titulo: 'Serviços', texto: 'Veja preços e duração' },
-  { to: '/profissionais', titulo: 'Profissionais', texto: 'Conheça a equipe' },
 ];
 
 const Dashboard: React.FC = () => {
-  const { sessao } = useAuth();
+  const { sessao, admin } = useAuth();
   const { data: agendamentos, isLoading, isError } = useAgendamentos();
-  const { data: servicos } = useServicos();
-  const { data: profissionais } = useProfissionais();
+  const [criando, setCriando] = useState(false);
+  const [remarcando, setRemarcando] = useState<Agendamento | null>(null);
+  const [cancelando, setCancelando] = useState<Agendamento | null>(null);
 
-  const { hoje, proximos } = useMemo(() => {
+  const proximo = useMemo(() => {
     const agora = new Date();
-    const lista = agendamentos ?? [];
-    return {
-      hoje: lista.filter((a) => mesmoDia(new Date(a.data), agora)).length,
-      // cópia antes de ordenar: não altera os dados guardados no cache
-      proximos: [...lista]
-        .filter((a) => new Date(a.data) >= agora)
-        .sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime()),
-    };
+    return (agendamentos ?? [])
+      .filter((a) => new Date(a.data) >= agora)
+      .sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime())[0];
   }, [agendamentos]);
 
-  const carregando = (v: number) => (isLoading ? '–' : v);
   const primeiroNome = formatarNome(sessao?.nome).split(' ')[0];
+
+  let destaque: React.ReactNode;
+  if (isLoading) {
+    destaque = <div className="h-24 animate-pulse rounded-xl bg-pink-100/60" aria-busy="true" aria-label="Carregando" />;
+  } else if (isError) {
+    destaque = <p className="text-sm text-rose-600">Não foi possível carregar seus agendamentos.</p>;
+  } else if (!proximo) {
+    destaque = (
+      <div>
+        <p className="text-gray-700">Você não tem horários marcados.</p>
+        <Button className="mt-4 w-full sm:w-auto" onClick={() => setCriando(true)}>Agendar horário</Button>
+      </div>
+    );
+  } else {
+    destaque = (
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-2xl font-medium text-pink-700 sm:text-3xl">{formatQuando(proximo.data)}</p>
+          <p className="mt-1 text-gray-700">
+            {proximo.servico} com {proximo.profissional}
+            {admin && <span className="text-gray-600"> · {formatarNome(proximo.cliente)}</span>}
+          </p>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button variant="secondary" onClick={() => setRemarcando(proximo)}>Remarcar</Button>
+          <Button variant="secondary" onClick={() => setCancelando(proximo)}>Cancelar</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
-      <PageHeader title={`Olá, ${primeiroNome}`} subtitle="Um resumo dos seus agendamentos" />
+      <PageHeader
+        title={`Olá, ${primeiroNome}`}
+        subtitle="Que bom te ver por aqui"
+        action={<Button onClick={() => setCriando(true)} className="w-full sm:w-auto">Agendar horário</Button>}
+      />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card titulo="Hoje" valor={carregando(hoje)} detalhe="agendamentos" />
-        <Card titulo="Próximos" valor={carregando(proximos.length)} detalhe="a partir de agora" />
-        <Card titulo="Serviços" valor={servicos?.length ?? '–'} detalhe="disponíveis" />
-        <Card titulo="Profissionais" valor={profissionais?.length ?? '–'} detalhe="na equipe" />
-      </div>
+      <section className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm shadow-pink-100/50 sm:p-6">
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <h2 className="text-xs font-medium uppercase tracking-wider text-gray-600">Seu próximo horário</h2>
+          <Link to="/agendamentos" className="text-sm text-pink-600 hover:text-pink-800 hover:underline">Ver todos</Link>
+        </div>
+        {destaque}
+      </section>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <section className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm shadow-pink-100/50 sm:p-6 lg:col-span-2">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-light tracking-wide text-gray-800">Próximos agendamentos</h2>
-            <Link to="/agendamentos" className="text-sm text-pink-500 hover:text-pink-700 hover:underline">Ver todos</Link>
-          </div>
-
-          {isLoading ? (
-            <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-xl bg-pink-100/60" />)}</div>
-          ) : isError ? (
-            <p className="py-8 text-center text-sm text-rose-500">Não foi possível carregar os agendamentos.</p>
-          ) : proximos.length === 0 ? (
-            <div className="py-8 text-center">
-              <p className="text-sm text-gray-400">Nenhum agendamento marcado.</p>
-              <Link to="/agendamentos" className="mt-3 inline-block text-sm font-medium text-pink-600 hover:underline">
-                Marcar um horário
-              </Link>
-            </div>
-          ) : (
-            <ul className="divide-y divide-pink-50">
-              {proximos.slice(0, 5).map((a) => (
-                <li key={a.id} className="flex items-center gap-4 py-3">
-                  <div className="w-16 shrink-0 rounded-xl bg-pink-50 py-2 text-center">
-                    <p className="text-sm font-medium text-pink-600">{formatHora(a.data)}</p>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-gray-800">{a.servico}</p>
-                    <p className="truncate text-sm text-gray-500">com {a.profissional} · {a.cliente}</p>
-                  </div>
-                  <p className="hidden shrink-0 text-sm capitalize text-gray-400 sm:block">{formatDia(a.data)}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-lg font-light tracking-wide text-gray-800 lg:mb-4">Atalhos</h2>
+      <section className="mt-6">
+        <h2 className="mb-4 text-lg font-light tracking-wide text-gray-800">Atalhos</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
           {atalhos.map((a) => (
             <Link
               key={a.to}
@@ -98,13 +89,23 @@ const Dashboard: React.FC = () => {
             >
               <div>
                 <p className="font-medium text-gray-800">{a.titulo}</p>
-                <p className="text-sm text-gray-500">{a.texto}</p>
+                <p className="text-sm text-gray-600">{a.texto}</p>
               </div>
-              <span aria-hidden="true" className="text-pink-300 transition group-hover:translate-x-1 group-hover:text-pink-500">→</span>
+              <span aria-hidden="true" className="text-pink-400 transition group-hover:translate-x-1 group-hover:text-pink-600">→</span>
             </Link>
           ))}
-        </section>
-      </div>
+        </div>
+      </section>
+
+      <Modal isOpen={criando} onClose={() => setCriando(false)} title="Agendar horário">
+        <AgendamentoForm onClose={() => setCriando(false)} />
+      </Modal>
+      {remarcando && (
+        <Modal isOpen onClose={() => setRemarcando(null)} title="Remarcar agendamento">
+          <AgendamentoForm agendamento={remarcando} onClose={() => setRemarcando(null)} />
+        </Modal>
+      )}
+      <CancelarAgendamento agendamento={cancelando} onClose={() => setCancelando(null)} />
     </div>
   );
 };

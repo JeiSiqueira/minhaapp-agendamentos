@@ -48,7 +48,7 @@ const Login: React.FC = () => {
           {...register('senha')} erro={errors.senha?.message} />
 
         <div className="-mt-2 mb-6 text-right">
-          <Link to="/esqueci-senha" className="text-xs text-pink-500 hover:text-pink-700 hover:underline">
+          <Link to="/esqueci-senha" className="text-xs text-pink-600 hover:text-pink-800 hover:underline">
             Esqueci a senha
           </Link>
         </div>
@@ -58,7 +58,7 @@ const Login: React.FC = () => {
         </BotaoPrimario>
       </form>
 
-      <div className="my-6 flex items-center gap-3 text-xs text-gray-300">
+      <div className="my-6 flex items-center gap-3 text-xs text-gray-500">
         <span className="h-px flex-1 bg-gray-100" /> ou <span className="h-px flex-1 bg-gray-100" />
       </div>
 
