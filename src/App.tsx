@@ -7,6 +7,7 @@ import Agendamentos from './features/agendamentos/Agendamentos';
 import Login from './features/auth/Login';
 import Cadastro from './features/auth/Cadastro';
 import EsqueciSenha from './features/auth/EsqueciSenha';
+import RedefinirSenha from './features/auth/RedefinirSenha';
 import { AuthProvider, RequireAuth, useAuth } from './auth/AuthContext';
 import { formatarNome } from './utils/textHelpers';
 import { SALAO, resumoFuncionamento } from './config/salao';
@@ -135,6 +136,7 @@ const App: React.FC = () => {
             <Route path="/login" element={<Login />} />
             <Route path="/cadastro" element={<Cadastro />} />
             <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+            <Route path="/redefinir-senha" element={<RedefinirSenha />} />
 
             {/* Telas internas */}
             <Route element={<RequireAuth><AreaLogada /></RequireAuth>}>
